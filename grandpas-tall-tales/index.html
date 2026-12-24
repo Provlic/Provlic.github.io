@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grandpa’s Tall Tales · Early Withdrawal</title>
+<style>
+  html,body{margin:0;height:100%;background:#1a120c;color:#f6e7c1;font:18px/1.4 Georgia,serif}
+  body{display:grid;place-items:center}
+  p{padding:24px;text-align:center}
+</style>
+</head>
+<body>
+<p id="s">Loading Grandpa’s Tall Tales…</p>
+<script>
+(async () => {
+  const status = document.getElementById('s');
+  const parts = [];
+  const total = 31;
+  for (let i = 0; i < total; i++) {
+    const name = 'chunks/tales.gz.b64.' + String(i).padStart(2, '0');
+    const res = await fetch(name);
+    if (!res.ok) throw new Error(name + ' returned ' + res.status);
+    parts.push(await res.text());
+    status.textContent = 'Loading Grandpa’s Tall Tales… ' + (i + 1) + '/' + total;
+  }
+  const b64 = parts.join('');
+  const binStr = atob(b64);
+  const bin = new Uint8Array(binStr.length);
+  for (let i = 0; i < binStr.length; i++) bin[i] = binStr.charCodeAt(i);
+  const stream = new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const html = await new Response(stream).text();
+  document.open();
+  document.write(html);
+  document.close();
+})().catch((err) => {
+  document.getElementById('s').textContent = 'Could not load the game. ' + err;
+});
+</script>
+</body>
+</html>
